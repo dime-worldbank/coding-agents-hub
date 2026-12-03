@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review sheet</title>
+<!--
+  Review sheet template (agent-workflow-builder skill).
+  Copy this file next to a file named review-data.js that sets window.REVIEW_DATA,
+  then open it in a browser. No server, no internet and no installation needed.
+  The data format is described in references/data-format.md.
+-->
+<style>
+  body { font-family: system-ui, "Segoe UI", Arial, sans-serif; margin: 0; color: #1a1a1a; background: #f5f8fb; line-height: 1.45; }
+  header { background: #002a4f; color: #fff; padding: 12px 28px; position: sticky; top: 0; z-index: 5; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; flex: 1 1 260px; }
+  header .counts { font-size: 13px; opacity: 0.9; }
+  button, select { background: #2599cd; color: #fff; border: 0; border-radius: 6px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+  select { background: #fff; color: #002a4f; }
+  #summary { margin: 16px 28px 0; display: flex; gap: 12px; flex-wrap: wrap; }
+  #summary div { background: #fff; border: 1px solid #d5dee8; border-top: 4px solid #002a4f; border-radius: 6px; padding: 6px 12px; font-size: 13px; }
+  #summary b { display: block; font-size: 18px; color: #002a4f; }
+  section { margin: 18px 28px; background: #fff; border: 1px solid #d5dee8; border-radius: 8px; padding: 14px 18px; }
+  section.approved { border-color: #1b7f5a; box-shadow: inset 4px 0 0 #1b7f5a; }
+  h2 { font-size: 15px; margin: 0 0 10px; color: #002a4f; display: flex; gap: 12px; align-items: center; }
+  h2 span.t { flex: 1; }
+  h2 label { font-size: 13px; font-weight: 400; color: #333; white-space: nowrap; cursor: pointer; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .pair.single { grid-template-columns: 1fr; }
+  .source p { margin: 0 0 8px; font-size: 14px; }
+  .source table { border-collapse: collapse; font-size: 12.5px; width: 100%; }
+  .source th, .source td { border: 1px solid #d5dee8; padding: 3px 6px; text-align: left; vertical-align: top; }
+  .source th { background: #eef3f8; }
+  .source tr.hit td { background: #fff1b8; }
+  .source tr.on td { background: #ffc94d; }
+  mark { background: #fff1b8; border-radius: 3px; padding: 1px 0; }
+  mark.on { background: #ffc94d; }
+  mark sup { font-weight: 700; color: #002a4f; margin-right: 2px; }
+  .card { border: 1px solid #d5dee8; border-left: 5px solid #2599cd; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; font-size: 14px; }
+  .card.on { background: #fff9e0; }
+  .card.changed { border-left-color: #d98a00; } .card.new { border-left-color: #1b7f5a; } .card.missing { border-left-color: #b8452b; opacity: 0.85; }
+  .head { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; margin-bottom: 4px; }
+  .num { font-weight: 700; color: #002a4f; }
+  .tag { border-radius: 10px; padding: 1px 9px; background: #e8f0f7; color: #002a4f; }
+  .tag.good { background: #1b7f5a; color: #fff; } .tag.bad { background: #b8452b; color: #fff; } .tag.dark { background: #002a4f; color: #fff; }
+  .cmp { border-radius: 10px; padding: 1px 9px; font-weight: 600; color: #fff; }
+  .cmp.same { background: #8a9bab; } .cmp.changed { background: #d98a00; } .cmp.new { background: #1b7f5a; } .cmp.missing { background: #b8452b; }
+  .id { margin-left: auto; color: #888; }
+  .fields { color: #555; font-size: 12.5px; margin-top: 3px; }
+  .fields b { color: #333; }
+  .flag, .change { font-size: 13px; margin-top: 4px; font-weight: 600; }
+  .flag { color: #b8452b; } .change { color: #a86a00; }
+  input.note { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 5px 7px; border: 1px solid #c5d0dc; border-radius: 5px; font-size: 13px; }
+  #toast { position: fixed; bottom: 16px; right: 16px; background: #002a4f; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 14px; display: none; z-index: 9; }
+  #empty { margin: 40px 28px; font-size: 15px; }
+  @media (max-width: 900px) { .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Review sheet</h1>
+  <span class="counts" id="counts"></span>
+  <select id="filter" title="Which cases to show">
+    <option value="all">Show all</option>
+    <option value="attention">Only flagged or changed</option>
+    <option value="open">Only not yet approved</option>
+  </select>
+  <button id="copy">Copy my notes</button>
+</header>
+<div id="summary"></div>
+<main id="main"></main>
+<div id="empty" hidden>No data found. This page expects a file named <code>review-data.js</code> in the same folder that sets <code>window.REVIEW_DATA</code>.</div>
+<div id="toast"></div>
+<script src="review-data.js"></script>
+<script>
+(function () {
+  var data = window.REVIEW_DATA;
+  if (!data || !data.cases) { document.getElementById("empty").hidden = false; return; }
+  var itemLabel = data.item_label || "item";
+  var storeKey = "review:" + (data.id || data.title || location.pathname);
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storeKey) || "{}"); } catch (e) { saved = {}; }
+  function save() { try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch (e) {} }
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  // Where a piece of evidence sits in a text, comparing letters and digits only,
+  // so differences in spacing, case and punctuation do not matter.
+  function locate(evidence, text) {
+    var index = [], flat = "";
+    for (var i = 0; i < text.length; i++) { var c = text[i]; if (/[A-Za-z0-9À-￿]/.test(c)) { index.push(i); flat += c.toLowerCase(); } }
+    var q = String(evidence || "").toLowerCase().replace(/[^a-z0-9À-￿]+/g, "");
+    if (!q) return null;
+    var at = flat.indexOf(q);
+    if (at < 0) return null;
+    return [index[at], index[at + q.length - 1]];
+  }
+
+  function renderText(text, items) {
+    var owner = new Array(text.length).fill(0), missing = {};
+    items.forEach(function (it, k) {
+      if (!it.evidence) return;
+      var span = locate(it.evidence, text);
+      if (!span) { missing[k] = true; return; }
+      for (var i = span[0]; i <= span[1]; i++) owner[i] = k + 1;
+    });
+    var box = el("div", "source"), p = el("p"), run = "", cur = owner[0] || 0;
+    function flush() {
+      if (!run) return;
+      if (cur) { var m = el("mark"); m.dataset.item = items[cur - 1].id; m.appendChild(el("sup", null, String(cur))); m.appendChild(document.createTextNode(run)); p.appendChild(m); }
+      else p.appendChild(document.createTextNode(run));
+      run = "";
+    }
+    for (var i = 0; i < text.length; i++) {
+      if (text[i] === "\n") { flush(); box.appendChild(p); p = el("p"); cur = owner[i + 1] || 0; continue; }
+      if (owner[i] !== cur) { flush(); cur = owner[i]; }
+      run += text[i];
+    }
+    flush(); box.appendChild(p);
+    return { node: box, missing: missing };
+  }
+
+  function renderTable(src, items) {
+    var box = el("div", "source"), table = el("table"), head = el("tr");
+    (src.columns || []).forEach(function (c) { head.appendChild(el("th", null, c)); });
+    table.appendChild(head);
+    var hits = {};
+    items.forEach(function (it) { (it.rows || []).forEach(function (r) { (hits[r] = hits[r] || []).push(it.id); }); });
+    (src.rows || []).forEach(function (row, n) {
+      var id = src.row_ids ? String(src.row_ids[n]) : String(n + 1), tr = el("tr");
+      if (hits[id]) { tr.className = "hit"; tr.dataset.items = hits[id].join("|"); }
+      row.forEach(function (v) { tr.appendChild(el("td", null, v == null ? "" : String(v))); });
+      table.appendChild(tr);
+    });
+    box.appendChild(table);
+    return { node: box, missing: {} };
+  }
+
+  var main = document.getElementById("main"), nItems = 0, nFlags = 0, nChanged = 0;
+  document.getElementById("title").textContent = data.title || "Review sheet";
+  document.title = data.title || "Review sheet";
+  (data.summary || []).forEach(function (s) { var d = el("div"); d.appendChild(el("b", null, String(s.value))); d.appendChild(document.createTextNode(s.label)); document.getElementById("summary").appendChild(d); });
+
+  data.cases.forEach(function (c) {
+    var items = c.items || [], sec = el("section"), h = el("h2");
+    sec.dataset.case = c.id;
+    h.appendChild(el("span", "t", c.title ? c.id + " · " + c.title : c.id));
+    var lab = el("label"), box = el("input"); box.type = "checkbox"; box.checked = !!saved["ok:" + c.id];
+    lab.appendChild(box); lab.appendChild(document.createTextNode(" Approved"));
+    box.addEventListener("change", function () { saved["ok:" + c.id] = box.checked; sec.classList.toggle("approved", box.checked); save(); count(); });
+    sec.classList.toggle("approved", box.checked);
+    h.appendChild(lab); sec.appendChild(h);
+
+    var pair = el("div", "pair"), src = c.source || { type: "none" }, rendered = null;
+    if (src.type === "text") rendered = renderText(String(src.text || ""), items);
+    else if (src.type === "table") rendered = renderTable(src, items);
+    if (rendered) pair.appendChild(rendered.node); else pair.classList.add("single");
+
+    var cards = el("div"), attention = false;
+    items.forEach(function (it, k) {
+      nItems++;
+      var cmp = it.compare && it.compare.status, card = el("div", "card" + (cmp && cmp !== "same" ? " " + cmp : "")), head = el("div", "head");
+      card.dataset.item = it.id;
+      head.appendChild(el("span", "num", String(k + 1)));
+      (it.tags || []).forEach(function (t) { head.appendChild(el("span", "tag" + (t.tone ? " " + t.tone : ""), (t.label ? t.label + ": " : "") + t.value)); });
+      if (cmp) { head.appendChild(el("span", "cmp " + cmp, cmp === "same" ? "same as approved" : cmp === "changed" ? "changed" : cmp === "new" ? "not in approved set" : "missing from this run")); if (cmp !== "same") { nChanged++; attention = true; } }
+      head.appendChild(el("span", "id", it.id));
+      card.appendChild(head);
+      card.appendChild(el("div", null, it.text || ""));
+      if (it.fields && it.fields.length) { var f = el("div", "fields"); it.fields.forEach(function (x, n) { if (n) f.appendChild(document.createTextNode(" · ")); f.appendChild(el("b", null, x.label + ": ")); f.appendChild(document.createTextNode(String(x.value))); }); card.appendChild(f); }
+      ((it.compare && it.compare.changes) || []).forEach(function (ch) { card.appendChild(el("div", "change", ch.field + ": was “" + ch.from + "”, now “" + ch.to + "”")); });
+      var flags = (it.flags || []).slice();
+      if (rendered && rendered.missing[k]) flags.push("Evidence not found in the source: “" + it.evidence + "”");
+      flags.forEach(function (fl) { card.appendChild(el("div", "flag", fl)); nFlags++; attention = true; });
+      var note = el("input", "note"); note.placeholder = "What should change? Leave empty if fine."; note.dataset.id = it.id; note.value = saved["note:" + it.id] || "";
+      note.addEventListener("input", function () { saved["note:" + it.id] = note.value; save(); });
+      card.appendChild(note); cards.appendChild(card);
+    });
+    var cnote = el("input", "note"); cnote.placeholder = "Anything missed or wrong for this whole case?"; cnote.dataset.id = c.id; cnote.value = saved["note:" + c.id] || "";
+    cnote.addEventListener("input", function () { saved["note:" + c.id] = cnote.value; save(); });
+    cards.appendChild(cnote); pair.appendChild(cards); sec.appendChild(pair);
+    if (attention) sec.dataset.attention = "1";
+    main.appendChild(sec);
+  });
+
+  function count() {
+    var ok = data.cases.filter(function (c) { return saved["ok:" + c.id]; }).length;
+    document.getElementById("counts").textContent = data.cases.length + " cases · " + nItems + " " + itemLabel + "s · " + nFlags + " flagged" +
+      (nChanged ? " · " + nChanged + " differ from approved" : "") + " · " + ok + " approved";
+  }
+  count();
+
+  function toggle(id, on) {
+    document.querySelectorAll("[data-item]").forEach(function (e) { if (e.dataset.item === id) e.classList.toggle("on", on); });
+    document.querySelectorAll("tr[data-items]").forEach(function (e) { if (e.dataset.items.split("|").indexOf(id) >= 0) e.classList.toggle("on", on); });
+  }
+  document.querySelectorAll("[data-item]").forEach(function (e) {
+    e.addEventListener("mouseenter", function () { toggle(e.dataset.item, true); });
+    e.addEventListener("mouseleave", function () { toggle(e.dataset.item, false); });
+  });
+
+  document.getElementById("filter").addEventListener("change", function (ev) {
+    var mode = ev.target.value;
+    document.querySelectorAll("section").forEach(function (s) {
+      s.hidden = (mode === "attention" && !s.dataset.attention) || (mode === "open" && saved["ok:" + s.dataset.case]);
+    });
+  });
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = [], approved = data.cases.filter(function (c) { return saved["ok:" + c.id]; }).map(function (c) { return c.id; });
+    document.querySelectorAll("input.note").forEach(function (n) { if (n.value.trim()) lines.push(n.dataset.id + ": " + n.value.trim()); });
+    var text = "My review of “" + (data.title || "the review sheet") + "”\n" +
+      (lines.length ? "Notes:\n" + lines.join("\n") : "Notes: none.") + "\n" +
+      "Approved cases: " + (approved.length ? approved.join(", ") : "none");
+    var toast = document.getElementById("toast");
+    function done() { toast.textContent = lines.length + " note(s) and " + approved.length + " approval(s) copied. Paste them into the chat."; toast.style.display = "block"; setTimeout(function () { toast.style.display = "none"; }, 4000); }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    function fallback() { var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); done(); }
+  });
+})();
+</script>
+</body>
+</html>
