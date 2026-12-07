@@ -1,25 +1,27 @@
 # Skill Installation
 
-Skills are installed by simply copying them to your project folder. If needed, this can be done manually as the agents will find the skills if they are in the right place. However, for ease of installation and keeping them up to date as the source is updated, we recommend using a tool. 
+A skill is installed by putting its folder where your agent looks for skills. There are three ways to do this:
 
-## Manual Installation
+1. **[Download from this hub](#download-from-this-hub)**: the simplest option for skills kept in this hub. No command-line tools needed.
+2. **[`npx skills` CLI](#npx-skills-installation)**: recommended if you are comfortable with the command line. It installs from any GitHub repo and keeps skills up to date.
+3. **[Manual installation](#manual-installation)**: copy the folder yourself. A good fallback, and useful for troubleshooting.
 
-While this is not the recommended approach, it is still covered as it is a great fallback if the skill you want is not available for installation via tools. Also, knowing how skills are installed manually can be helpful for troubleshooting if you are having issues with the installation tools.
+## Where Skills Go
 
-### Common Project Skill Locations by Agent
+Different agents look for skills in different folders. If the skill is in a folder your agent reads, the agent finds it right away. If not, the agent has to spend time and tokens searching for it.
 
-Different agents look for skills in different locations. However, this mainly matters for how efficiently they can find them. If the path matches the format expected by the agent you are using, it will always be directly available to the agent. If not, the agent will have to spend time and tokens searching for the skill.
+| Agent | Project skill folder | Documentation |
+|---|---|---|
+| Claude Code | `<project-root>/.claude/skills` | [Claude Code skills](https://code.claude.com/docs/en/skills) |
+| GitHub Copilot | `<project-root>/.github/skills`, `.claude/skills`, or `.agents/skills` | [About agent skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) |
+| Cursor | `<project-root>/.agents/skills` or `.cursor/skills` | [Cursor skills](https://cursor.com/docs/context/skills) |
+| Codex | `<project-root>/.agents/skills` | [Build skills](https://learn.chatgpt.com/docs/build-skills) |
 
-| Agent | Typical project skill location |
-|---|---|
-| Claude | `<project-root>/.claude/skills` |
-| GitHub Copilot | `<project-root>/.github/skills` |
-| Cursor | `<project-root>/.cursor/skills` |
-| Codex | `<project-root>/.codex/skills` |
+`.agents/skills` is the shared folder in the open [Agent Skills](https://agentskills.io) standard, so if your team uses Copilot, Cursor, and Codex, one copy there works for all three. Claude Code uses `.claude/skills`.
 
 ### Skill Folder Structure
 
-Within the skills folder above, each skill should be in its own folder named after the skill. The skill folder must contain a `SKILL.md` file with the main instructions. Many skills also include optional files that the agent will use as needed. For example:
+Within the skills folder, each skill sits in its own folder named after the skill. The skill folder must contain a `SKILL.md` file with the main instructions. Many skills also include optional files that the agent uses as needed. For example:
 
 ```
 my-skill/
@@ -31,13 +33,27 @@ my-skill/
     └── validate.sh    # Script the agent can execute
 ```
 
-### Manual Installation Steps
+## Download From This Hub
 
-Simply copy the skill folder into your project skills folder location.
+Every skill kept in this hub is published as a zip file. The link always points to the latest version:
+
+```
+https://github.com/dime-worldbank/coding-agents-hub/releases/download/<skill-name>-latest/<skill-name>.zip
+```
+
+For example, [research-code-review.zip](https://github.com/dime-worldbank/coding-agents-hub/releases/download/research-code-review-latest/research-code-review.zip) or [agent-workflow-builder.zip](https://github.com/dime-worldbank/coding-agents-hub/releases/download/agent-workflow-builder-latest/agent-workflow-builder.zip). All published skills are on the [releases page](https://github.com/dime-worldbank/coding-agents-hub/releases).
+
+1. Download the zip.
+2. Unzip it into your agent's skills folder (see [Where Skills Go](#where-skills-go)), so you have, for example, `.claude/skills/research-code-review/SKILL.md`.
+3. To update, download the zip again and replace the folder.
+
+## Manual Installation
+
+Copy the skill folder from its repository into your project's skills folder (see [Where Skills Go](#where-skills-go)). Check that `SKILL.md` sits directly inside the skill folder, not one level deeper.
 
 ## VS Code Skill Manager Extension
 
-If you are comfortable using command line tools, we recommend skipping to the next section and using the npx skill CLI tool for installation and maintenance. This has already been established as the standard approach to install skills, and the VS Code extensions are a layer on top of the same CLI tool.
+If you are comfortable using command line tools, we recommend skipping to the next section and using the `npx skills` CLI tool for installation and maintenance. This has already been established as the standard approach to install skills, and the VS Code extensions are a layer on top of the same CLI tool.
 
 There is no established standard for how to install skills directly in VS Code, as the early adopters of agents tend to be computer scientists who are comfortable with command line tools. Therefore, it is especially likely that the VS Code tools we currently recommend below will be replaced by another extension or built into the functionality of the agent extensions themselves.
 
@@ -49,33 +65,46 @@ If you are choosing another tool, we recommend checking the download statistics 
 
 TODO: How to use
 
-## npx skill Installation
+## npx skills Installation
 
-This is the approach we currently recommend as long as you are comfortable with CLI tools. We recommend it because it is already an established standard practice. Below is a quick reference for the most common installation and maintenance commands. For full installation and maintenance instructions, see [https://www.skills.sh/docs/cli](https://www.skills.sh/docs/cli).
+This is the approach we recommend if you are comfortable with the command line, because it is the established standard. Below are the most common commands. For full instructions, see the [skills CLI documentation](https://www.skills.sh/docs/cli) and its [GitHub README](https://github.com/vercel-labs/skills).
 
 ### Prerequisites
 
-- Node.js and npm installed
-- Access to the target GitHub repository
-- A local folder where your agent looks for installed skills
+- Node.js 22.20 or later (includes `npx`)
+- Access to the GitHub repository that holds the skill
 
 ### Install a Skill From GitHub
 
-Run the installer directly without global setup:
+Run from your project folder. No global setup is needed:
 
 ```bash
-npx skill install <github-org>/<repo>
+npx skills add <github-org>/<repo>
 ```
 
-Check installed skills:
+Skills install into the current project by default. Add `-g` to install them for all your projects.
+
+A repository can hold several skills. To install just one, and for a specific agent:
 
 ```bash
-npx skill list
+npx skills add <github-org>/<repo> --skill <skill-name> -a claude-code
 ```
 
-Update installed skills:
+For example, to install the code review skill from this hub:
 
 ```bash
-npx skill update
+npx skills add dime-worldbank/coding-agents-hub --skill research-code-review -a claude-code
 ```
 
+Other agent names include `github-copilot`, `cursor`, and `codex`. See the [full list of agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+
+### List, Check, and Update Skills
+
+```bash
+npx skills list      # show installed skills
+npx skills check     # check for updates
+npx skills update    # update installed skills
+npx skills remove <skill-name>
+```
+
+Note: `npx skills install` does not install from GitHub. It restores the skills recorded in your project's `skills-lock.json`.
