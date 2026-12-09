@@ -1,50 +1,86 @@
-# Enumerator manual structure
+# Manual structure
 
-Sources: Development Impact Wiki, Enumerator Training (page dated June 2024), which lists the elements of a field manual; and the Zambia school feeding enumerator field protocol (July 2026), used as a worked example. Paraphrased.
+Use this structure for every manual. Keep the section numbers and titles. Add subsections where the survey needs them. There is no glossary, FAQ, or appendix: definitions sit in the module entry where the term first appears, and the consent text sits in section 4.2.
 
-The wiki says a comprehensive manual lists: study objectives, roles and responsibilities, survey protocols (with examples that explain why each matters, for example replacing respondents), key terms, tablet instructions, a description of the questions, and FAQs.
+## Contents
 
-## Rules for writing it
+1. Introduction
+2. Fieldwork procedures and ethical responsibilities
+3. Guidelines for standardized interviewing
+4. Survey implementation
 
-- Every protocol statement must come from the team, a protocol or TOR the team shared, or the wiki guidance (say so). Never invent a rule, number, date, name, or contact.
-- Where the team has not said, write `[TO CONFIRM: what is needed]` and list it at the end.
-- Copy consent text only from the approved consent form. Do not write it.
-- Use plain, short sentences. One instruction per sentence. Explain why a protocol matters with an example.
-- Keep a section only if it applies. Say which were dropped and why.
+Do not put training rules (attendance, quizzes, exams) in this manual. They apply to trainees, not to field conduct. If the person shares training rules, say in the delivery message that they belong in a separate training plan.
 
-## Sections, with what to ask
+## Draft note
 
-| # | Section | Ask the team |
+Start the file with this note, directly under the title. It tells the team how to use the draft. The team deletes it when the manual is final.
+
+```
+> **Draft note for the survey team (delete when final).**
+> This is a draft. Check the assumptions below. If any text appears in bold square brackets, such as **[TO CONFIRM: …]**, it marks information that was not available when the draft was written. Search the file for "TO CONFIRM", supply each item, and remove the brackets. Then delete this note.
+>
+> **Assumptions made in this draft:** [respondent, language, and anything else you inferred]
+```
+
+Fill in the assumptions line with what you actually inferred, one short clause each. If there are no `TO CONFIRM` items, leave out the sentence about them.
+
+## Which source writes what
+
+| Section | Mostly written from | The person supplies |
 |---|---|---|
-| 0 | Cover table: prepared for, coverage, platform, staffing, training, version | Survey name, place, platform, version date |
-| 1 | Purpose and study objectives | Objectives and outcomes in two or three sentences, in plain words |
-| 2 | Operating principles (the non-negotiables) | The rules that cannot be broken, for example verify before entry, never estimate a value, keep respondent information confidential |
-| 3 | Roles and responsibilities (table: who, what) | Roles in the field team, firm, and research team |
-| 4 | Staffing, recruitment, and training | Team size, selection, certification rule. Link the training plan |
-| 5 | Timeline and productivity standards (if used) | Calendar, daily targets, what counts as a completed case |
-| 6 | Field entry and movement | Authorisation letters, courtesy calls, access, security rules, pauses |
-| 7 | Survey protocols | See below |
-| 8 | Tablet and form instructions | Platform, login, offline use, sync, GPS, audio audits, backup, what to do if a device fails |
-| 9 | Description of the questions, module by module | See `question-guidance.md` |
-| 10 | Quality checks and supervision | Completeness checks, back-checks, daily summaries, who reviews, how queries are answered |
-| 11 | Final checklist before submission | The team's own checks |
-| 12 | Common errors and how to avoid them | Errors seen in the pilot or earlier rounds |
-| 13 | Key terms | Terms and acronyms in the form and the manual |
-| 14 | Frequently asked questions | Questions from the pilot and training. Grow it after training |
-| 15 | Support and escalation | Who to call for what. Ask for names and numbers, do not invent |
-| Annexes | Printable field log; daily productivity and quality summary; issue or status codes; approved consent text | Which the team uses |
+| 1 Introduction | Project and survey descriptions | Purpose, what enumerators must not reveal |
+| 2 Fieldwork and ethics | `fieldwork-and-ethics.md` | Answers to the fieldwork questions |
+| 3 Standardized interviewing | `standardized-interviewing.md` and the form | Instrument conventions |
+| 4 Survey implementation | The form and the module round | Respondent rules, consent text, module specifics |
 
-## Protocols to ask about (section 7)
+## Section 1: Introduction
 
-Choose those that apply: introducing the survey and consent; who the respondent is and how they are selected within the unit; finding the respondent; refusals and absent respondents; replacement rules; revisits and call-backs; interview conduct and probing; privacy and where to interview; safety and conduct in the community; handling sensitive questions; data upload, sync, and backup; tracking sheets and status definitions; reporting problems; confidentiality and what to do with notes and photographs.
+Write the subsections below from the project description, the survey explanation, and the person's answers. Enumerators use this section to explain the survey to respondents, so write it so they can say it in their own words.
 
-For each protocol give: the rule, an example of why it matters, and what to do when the rule cannot be followed (who to call).
+**1.1 Purpose of the survey.** Two or three short paragraphs: what the study is, who runs and funds it (only if the documents say), what the survey will help decide or learn, and why the respondent's answers matter. Keep the focus on what a respondent can understand.
 
-## Two kinds of survey
+**1.2 How the data will be used.** Who sees the data, in what form (no names), and what it will and will not lead to. State whether respondents receive any benefit or payment. Enumerators will be asked, so the answer must be here. Ask the person if the documents do not say.
 
-- **Interview survey** (household, school, phone, facility, firm): sections 1 to 15. Section 7 centres on respondent selection, consent, replacement, and conduct.
-- **Records retrieval** (the Zambia example): add the unit of work (for example one school-month), custody of original documents, the order of retrieval and entry, file naming, a physical field log, an electronic tracker, status definitions, and completeness checks before entry. Consent and interview conduct may not apply. Ask.
+**1.3 Who we interview.** The unit (household, firm, individual), the target respondent, any eligibility rules (age, residence, role), and the study area and dates. Use the person's wording.
 
-## Plain language check
+**1.4 About the questionnaire.** A short overview: the modules, roughly what each covers, expected interview length (if given), and which modules go to which respondent if they differ. A small table works well: module, what it covers, who answers.
 
-Give each section a one-line summary an enumerator could repeat. Keep the tone respectful. Put the most used pages (checklist, escalation, status codes) near the front or in annexes.
+**1.5 What you must not say** (include when the study has an intervention, treatment and comparison groups, or a follow-up design). What enumerators should not reveal about the study design or about why a household, person, or plot was selected. Write it from the project description and the person's answers. Ask if you need more.
+
+## Section 2
+
+Written from `fieldwork-and-ethics.md`. Its subsections:
+
+- 2.1 Ethics and data protection
+- 2.2 Roles and responsibilities, with a short "Who to contact" list
+- 2.3 Preparing for interviews
+- 2.4 Conduct and addressing hesitation
+- 2.5 Daily workflow and quality control
+- 2.6 Enumerator safety and safeguarding
+- 2.7 Rules for this survey (the impact evaluation block, if it applies)
+
+## Section 3
+
+Written from `standardized-interviewing.md`. Its subsections:
+
+- 3.1 Principles of a good interview
+- 3.2 How to read and use the questionnaire (question types, special codes, skip logic, units)
+- 3.3 Language and translation (only if the fieldwork language is not English, or the form has several languages)
+
+## Section 4: Survey implementation
+
+Open with the two procedural parts, then the modules.
+
+**4.1 Respondent selection.** Who to interview, how the household or unit is found, what to do when the chosen respondent is absent, and rules for revisits, replacement, and refusals. Take every rule from the person's answers. If the form uses a respondent-selection routine (for example a roster followed by random selection), explain what the enumerator does, step by step, from the form logic. Include visit attempts and revisit rules.
+
+**4.2 Introduction and consent.** The introduction script and consent statement, written out in full, exactly as the person gave it. Copy the text only from the approved source. If the person has not given it and the form carries an introduction, use the form's text word for word and say in the chat that you did. If there is neither, ask for it before you finish. Explain what to do on each outcome: consent, refusal, partial consent, and consent for any recording or GPS.
+
+**4.3 Modules.** One subsection per module, in questionnaire order, following `module-guidance-patterns.md`. Use the module name from the form.
+
+## Document conventions
+
+- Number sections and subsections as above. Use the same heading levels throughout.
+- Use short paragraphs and short sentences. Prefer a small table when the content is a list of items with attributes.
+- Write "you" for the enumerator.
+- Do not insert screenshot placeholders.
+- Keep the manual's length proportionate to the instrument. A short instrument needs a short manual.
