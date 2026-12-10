@@ -2,106 +2,68 @@
 
 `tor-development-impact` is a reusable AI-agent skill for creating and reviewing the terms of reference (TOR) used to hire a survey firm for a Development Impact survey.
 
-**Scope:** Development Impact. It uses the standard Development Impact TOR text, adapted from a completed project TOR.
-**Status:** draft for feedback.
+**Status:** draft for feedback. It is a drafting and review aid. It does not check procurement rules and is not legal advice.
 
-It does two things:
-
-| Task | What you get |
+| Task | You get |
 |---|---|
-| Create a TOR | The standard template, updated in conversation with you: project description, instruments, timeline, activities, qualifications, payment, and selection weights. A Word file and a Markdown file. |
-| Review a TOR | Mandatory, Priority, and Suggested changes, with a verdict, for a TOR written from the template or from your own layout |
+| Create a TOR | The standard template updated in conversation: project, instruments, timeline, activities, qualifications, payment, selection weights. **One Markdown file** plus a short chat summary of open decisions. |
+| Review a TOR | Upload Word, PDF or Markdown (**Markdown is recommended** for the most reliable checks). **Chat output only**: verdict, findings table (Critical / Major / Minor), what is good, judgment flags, open questions. Changes are made only if you ask, on a copy. |
 
-It is a drafting and review aid. It does not check procurement rules and is not legal advice.
-
-## Suggested workflow
-
-1. **Create** the TOR from the template. Tell the agent what to change. The standard activities stay unless you edit or remove them, and you can edit any of them in the chat.
-2. **Check:** the agent runs the consistency checks on the draft (numbering, dates, payment shares, selection weights, required clauses).
-3. **Review** the Word file with your team, procurement, and Impact Analytics.
-4. After edits outside the chat, ask the agent to **review** the TOR again before it goes out.
+Output is Markdown only. Convert to Word with your usual tool (Word's import, or `pandoc tor.md -o tor.docx`).
 
 ## Quick start
 
-Copy the complete `tor-development-impact/` folder into your project's skills directory, or upload it as a zip. Do not copy only `SKILL.md`: the skill also needs `assets/`, `references/`, and `scripts/`.
+Install the `.skill` file, or copy the whole `tor-development-impact/` folder into your skills directory. Do not copy only `SKILL.md`: it needs `assets/`, `references/` and `scripts/`.
 
-```text
-your-project/
-└── .agents/
-    └── skills/
-        └── tor-development-impact/
-```
-
-Then prompt the agent:
-
-```text
-Read .agents/skills/tor-development-impact/SKILL.md and use it to create a TOR
-for our [SURVEY] in [COUNTRY].
-```
-
-Or: "review this TOR" with the file attached.
+Then prompt: "Create a TOR for our [SURVEY] in [COUNTRY]" or "Review this TOR" with the file attached.
 
 ## How it works
 
-1. **Questions:** The agent asks whether you are creating or reviewing, and who hires the firm (the World Bank, or a government or statistics office). Free text is accepted.
-2. **Confirmation:** It asks you to confirm you may share the documents.
-3. **Create:** It edits a copy of the template one section at a time, shows only the changed section, and never invents a detail. Anything you have not said stays a bracketed placeholder.
-4. **Check and deliver:** It runs the checks, fixes what it can, and gives you the Word and Markdown files with a list of open decisions.
+1. **Intake in two rounds.** Round 1: who hires the firm, the study, instruments, place, mode, dates. Round 2 only if needed: activities, qualifications, payment, quality figures. Unknowns become open decisions, not guesses.
+2. **Draft** from the template. Standard text stays unless you say otherwise; any change is flagged.
+3. **Check** with `scripts/check_tor.py` (needs Python 3), or by hand if code is not available.
+4. **Deliver** one `.md` file and a chat summary.
 
-## Understanding a review
+## Reading a review
 
 | Verdict | Meaning |
 |---|---|
-| Not ready | At least one mandatory change. |
-| Ready with fixes | No mandatory changes, but priority ones. |
-| Ready | Only suggestions, or nothing. |
+| Not ready | At least one Critical finding |
+| Ready with fixes | No Critical, at least one Major |
+| Ready | Minor findings only, or none |
 
-Each item says whether the agent can apply the fix: `Yes` (clear from the TOR), `Conditional` (you must decide or supply something), or `No` (a procurement or method decision). For Conditional items the report has a copy-and-edit form. Reply with `approve`, `change: [alternative]`, `provide: [information]`, `defer`, or `discuss`:
-
-```text
-1: provide: contract value is USD 80,000
-3: defer
-```
-
-A blank or unclear response stays unresolved.
+After a review, reply with which fixes to apply (for example "apply 1, 2 and 4, skip 3"). The agent edits a copy and logs each change.
 
 ## What the checks cover
 
 - Placeholders or drafting notes left in the text.
 - All required sections present.
-- Every activity has a deliverable and a payment milestone, and the numbers match across the duties, the deliverables table, and the payment schedule.
-- Payment shares and selection weights add to 100, and subtotals agree.
-- Deliverable dates sit inside the work period, and the contract does not end before the work.
+- Every activity has a deliverable and a payment milestone, with matching numbers across duties, deliverables and payment.
+- Payment shares and selection weights add to 100.
+- Deliverable dates sit inside the work period.
 - Percentages for spot checks and re-visits, listed so you can reconcile them.
-- Required clauses: ownership, data security, consent, review board, reserve enumerators, daily upload, weekly reports, and remedies for integrity failures.
-- Judgment checks by the agent: scope, field procedure plan, training, data deliverables, devices, and consistency with your sampling, pilot, and quality plans.
+- Required clauses: ownership, data security, consent, review board, reserve enumerators, daily upload, weekly reports, integrity remedies.
+- Judgment checks by the agent: scope, field procedure plan, training, data deliverables, devices, and consistency with your sampling, pilot and quality plans.
 
 ## If a government or statistics office hires the firm
 
-The template is written for a firm hired by the World Bank. The agent asks what the recipient's contract says on data ownership, confidentiality, ethics, and security. It does not reuse the World Bank wording without asking.
-
-## Requirements
-
-- **Reading a Word TOR:** convert it to Markdown first with `markitdown` (or `extract-text` or `pandoc`). Nothing here parses Word files with code.
-- **Checks:** Python 3 for `check_tor.py`, which reads Markdown only and does arithmetic: shares, weights, dates.
-- **Word file:** Node.js with the `docx` package (`md_to_docx.js`). In the Claude app this is available when code execution and file creation are on. If it is missing, `pandoc` makes a plainer Word file.
-- Without code execution the agent can still draft and review in the chat, but it cannot run the numeric checks or make the Word file.
+The template is written for a firm hired by the World Bank. The agent asks what the recipient's contract says on ownership, confidentiality, ethics and security, and does not reuse the Bank wording without asking.
 
 ## Limitations
 
-- The template comes from one project TOR. Some wording, such as the activity list, suits school-based or household surveys. Edit or remove what does not fit.
-- The single-source threshold and the privacy office approval rule were supplied by the review owner and have not been checked against a document.
-- Dollar figures in the background paragraph are copied from the source TOR. Confirm they are current.
-- The checker reads the template's layout. A TOR laid out very differently may need a manual check of the numbers. A Word TOR converted to Markdown can lose table layout, so check the converted tables.
+- The template comes from one project TOR. Some wording suits school or household surveys. Edit or remove what does not fit.
+- The USD 50,000 single-source threshold and the privacy office rule are unverified. Confirm with procurement.
+- Dollar figures in the Development Impact paragraph are copied from the source TOR. Confirm they are current.
+- The checker reads the template's layout. A TOR laid out very differently needs a manual check of the numbers.
+- Word and PDF uploads are converted by the agent and can lose table layout. If tables don't come through, the agent says which numeric checks were not run. Scanned PDFs without text cannot be reviewed. Tracked changes are reviewed as accepted.
 
 ## Folder contents
 
-- `SKILL.md`: the instructions the agent follows.
-- `assets/`: the template as Markdown (for editing) and Word.
-- `references/`: how to create a TOR, the review checklist, and sources.
-- `scripts/`: the consistency checker and the Markdown to Word converter.
-- `tests/`: an invented filled TOR, a copy with planted errors, and `run_tests.py`.
+- `SKILL.md`: instructions the agent follows.
+- `assets/tor-template.md`: the template.
+- `references/`: standards and review checks, sources.
+- `scripts/check_tor.py`: the consistency checker.
 
 ## Feedback
 
-Please send comments to Impact Analytics. Useful feedback includes TOR sections that do not fit your survey type, checks that should change tier, and wording that needs updating.
+Send comments to Impact Analytics: sections that do not fit your survey type, checks that should change severity, wording that needs updating.

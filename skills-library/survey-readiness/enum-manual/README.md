@@ -4,7 +4,7 @@ An AI-agent skill that drafts an enumerator manual (field manual) for a CAPI sur
 
 You share three things. The skill reads them, asks you a few short questions, drafts the manual in stages, and gives you a Markdown file. It never invents protocols, definitions, contacts, or numbers: it asks you instead.
 
-**Status:** initial draft
+**Status:**  Draft
 
 ## What you give it
 
@@ -29,7 +29,7 @@ Convert the Markdown to Word with a tool of your choice once the manual is final
 3. **Guidelines for standardized interviewing:** principles of a good interview, how to read the questionnaire (question types, special codes, skip logic, units), language and translation
 4. **Survey implementation:** respondent selection, introduction and consent, and guidance for each module
 
-There is no glossary, FAQ, or appendix. Definitions appear in the module where a term first comes up, and the consent text is in section 4.2.
+Definitions appear in the module where a term first comes up, and the consent text is in section 4.2.
 
 Sections 2 and 3 are standing best-practice text, adapted to your survey. Section 4 is where the guidance comes from your questionnaire and from you.
 
@@ -41,6 +41,53 @@ Sections 2 and 3 are standing best-practice text, adapted to your survey. Sectio
 4. **Sections 1 to 3.** It drafts the introduction, fieldwork procedures and ethics, and standardized interviewing. It then summarizes the main choices and asks any questions that came up.
 5. **Module round.** It lists each module and the items it plans to flag from the form, and asks what else enumerators need to know. It does not walk through every question. You give the terms to define, the local context, and the mistakes enumerators make.
 6. **Section 4, check, and delivery.** It writes section 4, checks the draft against your documents, and delivers the file with any open items.
+
+## Install
+
+There are two ways to install the skill. Use the first in Claude on the web or desktop. Use the second in an agent that works in your project folder, such as Claude Code or GitHub Copilot in VS Code.
+
+### Option 1: Add the `.skill` file to Claude
+
+Use the packaged `enum-manual.skill` file. In Claude (claude.ai or the desktop app), open Settings, go to the Skills section, and upload `enum-manual.skill`. Then start a new chat and ask Claude to write an enumerator manual, attaching your files. Menu names change, so check the current Claude documentation if you cannot find the option.
+
+### Option 2: Copy the folder into your project
+
+Copy the complete `enum-manual/` folder into your project's skills directory. Do not copy only `SKILL.md`, because the skill also depends on its `references/` folder.
+
+For example:
+
+```text
+your-project/
+└── .agents/
+    └── skills/
+        └── enum-manual/
+            ├── SKILL.md
+            ├── README.md
+            └── references/
+```
+
+Then prompt the agent:
+
+```text
+Read .agents/skills/enum-manual/SKILL.md and use it to write an enumerator
+manual for our survey. Files attached: [PATHS TO YOUR PROJECT DESCRIPTION
+AND QUESTIONNAIRE].
+```
+
+The skills directory depends on the tool:
+
+| Tool | Where the `enum-manual/` folder goes |
+|---|---|
+| Claude Code | Project: `.claude/skills/enum-manual/`. Personal: `~/.claude/skills/enum-manual/` |
+| GitHub Copilot in VS Code | Project: `.github/skills/enum-manual/`, `.claude/skills/enum-manual/`, or `.agents/skills/enum-manual/`. Personal: `~/.copilot/skills/enum-manual/` |
+
+Skill locations are set by each tool and may change. If a tool does not find the skill, check its current documentation.
+
+Before starting, remove any private, confidential, or personally identifying data from the project folder. The skill asks you to confirm this before it reads your files.
+
+## Privacy
+
+Before you share files, make sure they hold no respondent data or personal identifiers. Follow-up forms often contain preloaded names and IDs, so check the form too. The skill asks you to confirm before it reads anything.
 
 ## Example prompt
 
@@ -86,31 +133,7 @@ Every sentence comes from one of three sources.
 2. **Your questionnaire** (question types, skip logic, units, special codes, recall periods). The skill writes this from your form.
 3. **You** (project facts, rules, contacts, consent wording, definitions, context). These come only from your documents and answers.
 
-## Install
 
-Put the `enum-manual` folder (with `SKILL.md` and `references/` inside) in your skills location. The folder name must match the skill name.
-
-| Tool | Where it goes |
-|---|---|
-| Claude Code | Project: `.claude/skills/enum-manual/`. Personal: `~/.claude/skills/enum-manual/` |
-| GitHub Copilot in VS Code | Project: `.github/skills/enum-manual/` (VS Code also reads `.claude/skills/` and `.agents/skills/`). Personal: `~/.copilot/skills/enum-manual/` |
-| Claude Desktop | Upload the zip file where you manage skills in settings. Menu names change, so check the current Claude documentation |
-
-Skill locations are set by each tool and may change. If a tool does not find the skill, check its current documentation.
-
-## Privacy
-
-Before you share files, make sure they hold no respondent data or personal identifiers. Follow-up forms often contain preloaded names and IDs, so check the form too. The skill asks you to confirm before it reads anything.
-
-## Limitations
-
-- It writes the manual from your documents and answers. It does not know your protocols, approvals, or contacts.
-- Consent text must come from your approved consent form.
-- CAPI only. It does not cover phone (CATI) surveys or mixed-mode surveys.
-- The manual is in English. Translation into the local language is up to you.
-- It cannot capture tablet screenshots, so the manual has none.
-- It does not write the training plan.
-- It asks about each module, not each question. A large questionnaire gets guidance for the questions that need it, and the manual says so.
 
 ## Folder contents
 
@@ -122,4 +145,4 @@ Before you share files, make sure they hold no respondent data or personal ident
 
 ## Feedback or questions
 
-Please send comments or questions to dimeanalytics@worldbank.org or add an issue on the GitHub repo. Most useful: questions the skill should ask but does not, sections your manuals always need that are missing, and rules that read as wrong for your context.
+Please send comments to dimeanalytics@worldbank.org or as an issue on the repository. 

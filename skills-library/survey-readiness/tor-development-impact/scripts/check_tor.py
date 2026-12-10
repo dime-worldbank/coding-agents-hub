@@ -23,12 +23,16 @@ SECTIONS = [("Background", r"background"), ("Scope of work", r"scope of work"), 
             ("Selection criteria", r"selection criteria"), ("Downstream work", r"downstream"),
             ("Ethical provisions annex", r"annex.*ethical")]
 CLAUSES = [("ownership by the commissioning institution", r"property of the world bank", "bank"),
-           ("data security standards", r"data security standards", ""), ("informed consent required", r"informed consent", ""),
-           ("review board compliance", r"institutional review board|\birb\b", ""), ("recruit more trainees than needed", r"more interviewers|recruit more|more .* than will", ""),
-           ("reserve enumerators", r"reserve", ""), ("spot checks or back-checks", r"spot.?check|back.?check", ""),
-           ("daily upload and backup", r"submitted to the server daily|daily", ""), ("weekly reports", r"weekly report", ""),
-           ("remedy for integrity failure", r"repetition of the work|not paying|integrity", ""),
-           ("no third-party use without written approval", r"third part", "")]
+           ("data security standards", r"data security standards", ""),
+           ("informed consent required", r"informed consent", ""),
+           ("review board compliance", r"institutional review board|\birb\b", ""),
+           ("recruit more trainees than needed", r"recruit more interviewers|recruit more enumerators", ""),
+           ("reserve enumerators", r"as a reserve|reserve enumerators", ""),
+           ("spot checks or back-checks", r"spot.?check|back.?check", ""),
+           ("daily upload and backup", r"submitted to the server daily", ""),
+           ("weekly reports", r"weekly reports?", ""),
+           ("remedy for integrity failure", r"repetition of the work|not paying for the work", ""),
+           ("no third-party use without written approval", r"third parties", "")]
 
 
 def load(path):
@@ -194,6 +198,9 @@ def main(path, recipient, as_json):
                     figs.append(f"{name}: {m.group(1)} percent ... {ctx[:90]}")
     add("Percentages to reconcile", "CHECK" if figs else "ok", " || ".join(figs[:8]) if figs else "none")
     low = text.lower()
+    terms = {w: len(re.findall(w, low)) for w in ("survey firm", "survey company", "consulting firm", "the firm")}
+    if terms["survey company"] and (terms["survey firm"] or terms["the firm"]):
+        add("Consistent term for the contractor", "CHECK", f"both 'Survey Company' ({terms['survey company']}) and 'Survey Firm' or 'the Firm' are used")
     for label, rx, only in CLAUSES:
         if only == "bank" and recipient:
             continue

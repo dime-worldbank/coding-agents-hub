@@ -1,5 +1,5 @@
 ---
-name: enumerator-training-plan
+name: enum-training-plan
 description: Designs or reviews an enumerator (surveyor, interviewer, field team) training plan and day-by-day agenda based on best practices for survey data collection. Use whenever the user mentions enumerator training, surveyor training, field team training, training agenda or schedule for data collection, how long to train a survey team, or asks to review, check, or improve an existing training plan, even if they don't say "plan" or "agenda". Asks about the survey first (respondents, topics, interview length, mode, team, languages), never asks for the questionnaire itself.
 ---
 

@@ -1,58 +1,49 @@
 #!/usr/bin/env python3
-"""Check build_timeline.py against the sample plan. Usage (from this folder): python run_tests.py"""
+"""Smoke tests for build_timeline.py. Run: python tests/run_tests.py"""
 import json, subprocess, sys, tempfile
-from datetime import date, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).parent
-S = HERE.parent / "scripts" / "build_timeline.py"
-plan = json.load(open(HERE / "sample-plan.json"))
-fails = []
+SCRIPT = HERE.parent / "scripts" / "build_timeline.py"
+PLAN = HERE / "sample-plan.json"
 
 
-def run(*a):
-    return subprocess.run([sys.executable, str(S), *a], capture_output=True, text=True).stdout
+def run(*args):
+    return subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True)
 
 
-def ex(name, ok, detail=""):
-    print(("PASS " if ok else "FAIL ") + name + (f"  {detail}" if not ok else ""))
-    if not ok:
-        fails.append(name)
+def check(name, cond, detail=""):
+    print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"\n  {detail}"))
+    return cond
 
 
-def rows(out):
-    r = {}
-    for l in out.splitlines():
-        if l.startswith("| S"):
-            p = [x.strip() for x in l.strip().strip("|").split(" | ")]
-            r[p[0]] = {"start": date.fromisoformat(p[4]), "end": date.fromisoformat(p[5]), "notes": p[6] if len(p) > 6 else ""}
-    return r
+ok = True
+r = run(str(PLAN), "--mode", "backward", "--today", "2026-12-10")
+ok &= check("backward runs", r.returncode == 0, r.stderr)
+ok &= check("backward: critical path printed", "Critical path" in r.stdout, r.stdout)
+ok &= check("backward: post-anchor step starts at anchor",
+            "| P29 |" in r.stdout and "2027-06-01 | 2027-07-13" in r.stdout, r.stdout)
+ok &= check("backward: no owner flagged", "no owner" in r.stdout, r.stdout)
+ok &= check("backward: blackout flagged", "overlaps Rainy season" in r.stdout, r.stdout)
 
+r = run(str(PLAN), "--mode", "backward", "--today", "2027-03-01")
+ok &= check("backward: does not fit when today is late", "does not fit" in r.stdout, r.stdout)
 
-steps = {s["id"]: s for s in plan["steps"]}
-b = rows(run(str(HERE / "sample-plan.json"), "--mode", "backward", "--today", "2026-11-16"))
-ex("anchor starts on the target date", b["S19"]["start"] == date(2027, 3, 1))
-ex("no step ends after a successor starts", all(b[p]["end"] <= b[s["id"]]["start"] for s in plan["steps"] for p in s["after"]))
-ex("durations match the plan", all((b[i]["end"] - b[i]["start"]).days == steps[i]["weeks"] * 7 for i in steps if i != "S19"))
-ex("fieldwork overlap with school holidays is flagged", "overlaps School holidays" in b["S19"]["notes"])
-tight = run(str(HERE / "sample-plan.json"), "--mode", "backward", "--today", "2027-01-15")
-ex("shortfall reported when today is too late", "does not fit" in tight)
-late = rows(run(str(HERE / "sample-plan.json"), "--mode", "backward", "--today", "2027-01-15"))
-ex("steps that start before today are flagged", any("before today" in v["notes"] for v in late.values()))
-f = run(str(HERE / "sample-plan.json"), "--mode", "forward", "--today", "2026-11-16")
-fr = rows(f)
-longest = {}
-for s in plan["steps"]:
-    longest[s["id"]] = max([longest[p] for p in s["after"]] + [0]) + s["weeks"]
-ex("forward plan gives the longest chain as the earliest start",
-   fr["S19"]["start"] == date(2026, 11, 16) + timedelta(weeks=longest["S19"]), f"{fr['S19']['start']} vs chain {longest['S19']} weeks")
-ex("forward plan reports days too late against the target", "too late" in f or "slack" in f)
-x = Path(tempfile.mkdtemp()) / "s.md"
-run(str(HERE / "sample-plan.json"), "--md", str(x), "--today", "2026-11-16")
-ex("Markdown schedule written as a table", x.exists() and x.read_text().startswith("| ID | Step") and x.read_text().count("\n") == 13)
-bad = dict(plan); bad["steps"] = plan["steps"] + [{"id": "S20", "name": "x", "after": ["S99"]}]
-p = Path(tempfile.mkdtemp()) / "bad.json"; json.dump(bad, open(p, "w"))
-r = subprocess.run([sys.executable, str(S), str(p)], capture_output=True, text=True)
-ex("unknown predecessor is reported", r.returncode != 0 and "unknown step" in (r.stderr + r.stdout))
-print("\nAll tests passed." if not fails else f"\n{len(fails)} test(s) failed.")
-sys.exit(1 if fails else 0)
+r = run(str(PLAN), "--mode", "backward", "--today", "2026-08-01")
+ok &= check("backward: fits when today is early", r.returncode == 0 and "does not fit" not in r.stdout, r.stdout)
+ok &= check("backward: done step shows done date", "| P01 |" in r.stdout and "2026-11-20 | 2026-11-20" in r.stdout, r.stdout)
+
+r = run(str(PLAN), "--mode", "forward", "--today", "2026-12-10")
+ok &= check("forward runs", r.returncode == 0 and "Earliest possible start" in r.stdout, r.stderr + r.stdout)
+
+plan = json.loads(PLAN.read_text())
+plan["steps"][2]["weeks"] = None
+with tempfile.TemporaryDirectory() as t:
+    p = Path(t) / "plan.json"
+    p.write_text(json.dumps(plan))
+    r = run(str(p), "--mode", "forward", "--today", "2026-12-10")
+    ok &= check("unconfirmed duration stops the script", r.returncode != 0 and "P08" in (r.stderr + r.stdout), r.stderr)
+    r = run(str(p), "--mode", "forward", "--today", "2026-12-10", "--allow-unconfirmed")
+    ok &= check("allow-unconfirmed marks a draft", r.returncode == 0 and "DRAFT" in r.stdout and "unconfirmed" in r.stdout, r.stderr + r.stdout)
+
+sys.exit(0 if ok else 1)

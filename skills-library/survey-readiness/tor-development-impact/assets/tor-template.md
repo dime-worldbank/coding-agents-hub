@@ -1,4 +1,4 @@
-<!-- Backend version of the Development Impact survey firm TOR template. Placeholders are written [[like this]]; the Word version shows them in yellow. Everything above the end-of-instructions marker is for the drafter and is deleted before issuing. -->
+<!-- Development Impact survey firm TOR template (Markdown). Placeholders are written [[like this]]. Everything above the end-of-instructions marker is for the drafter and is deleted before issuing. -->
 
 # TERMS OF REFERENCE FOR [[PROJECT NAME]] DATA COLLECTION
 
@@ -6,7 +6,7 @@ Reference template for hiring a survey firm. Development Impact.
 
 ## How to use this template (delete this page before issuing)
 
-- **Yellow text in brackets** is a detail your team supplies or confirms. Some brackets hold a default taken from the reference TOR (for example [[10]] percent). Keep it or change it, then remove the brackets and the highlight.
+- **Text in [[double brackets]]** is a detail your team supplies or confirms. Some brackets hold a default taken from the reference TOR (for example [[10]] percent). Keep it or change it, then remove the brackets.
 - **Plain text** is standard wording kept from the reference TOR. Edit it only when the project needs it.
 - **Grey drafting notes** explain a choice. Delete them.
 - [[OPTIONAL: ...]] blocks apply to some projects only (for example panel surveys or a later phase). Keep or delete each one.
