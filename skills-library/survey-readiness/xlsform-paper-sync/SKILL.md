@@ -1,59 +1,84 @@
 ---
 name: xlsform-paper-sync
-description: "Review, compare, and create survey forms (XLSForm: SurveyCTO, ODK, Kobo). Use whenever the user has a programmed form or a paper, Word, or Excel questionnaire to check, compare, or convert: review a form's name, label, relevant, and constraint columns; compare paper and programmed versions (flow, wording, choice lists, skip logic, constraints); create a form from paper (needs the SurveyCTO skill); create paper from a form. Converts files to Markdown first and works from the Markdown. Reads files without changing them."
+description: "Create, review and compare survey forms and paper questionnaires. Three workflows: (A) create an XLSForm (SurveyCTO, ODK, Kobo) from a paper questionnaire in Word, Excel or PDF, using the SurveyCTO skill; (B) create a paper questionnaire in Word or Excel from an XLSForm; (C) review an XLSForm for errors and best practices, and compare a paper questionnaire with its programmed form for differences in flow, wording, choices, skip logic and constraints. Use whenever the user mentions an XLSForm, SurveyCTO form, programmed form, paper questionnaire, 'does our form match the questionnaire', 'review my form', 'make a form from this Word file' or 'make a paper version of this form', even if they do not name a workflow."
 ---
 
 # XLSForm and paper sync
 
-Scope: universal. Best practices (including the ietestform tests) are on by default. The Impact Analytics SurveyCTO Style Guide is optional (`references/style-guide.md`).
+Three workflows: **A** paper to XLSForm, **B** XLSForm to paper (Word or Excel), **C** review a form, and compare it with the paper. A first-pass drafting aid. It does not approve a form or replace a pilot. Describe the standard as "best practices" and open every verdict with "Per best practices". Never edit an input file: write new files. Write short sentences.
 
-First-pass checker and drafting aid. It does not approve a form or replace a pilot. Write short sentences. Give each point an issue, a place, and a fix. Never assume. Ask.
+Pick the workflow from the request. If unclear, ask one short question. Load only the reference the workflow needs, once.
 
-## How it works
+## Intake (all workflows)
 
-No custom Python reads or writes documents. Convert every shared file to Markdown and always work from the Markdown. Write every output as Markdown first, then convert to Word or Excel. Details and commands: `references/reading-files.md`.
+Ask only about gaps. Use tappable questions if available, always with free text. One turn.
+1. **Task:** A, B or C. For C: form only, or form against paper.
+2. **Files:** the form (.xlsx) and/or the paper (Word, Excel, PDF), and whether they are final.
+3. **Language:** if the form has several label languages, which one. One language per paper file and per comparison.
 
-The form review focuses on the **name, label, relevant, and constraint** columns (with `type`, `calculation`, and the `choices` sheet for lists).
+Then ask once: "Please confirm these files contain no real respondent data or personal identifiers." Accept only a clear yes. If a file holds respondent data, stop. If an app already shows the file on upload, say so, do not analyse it until confirmed, and never repeat personal data.
 
-## Four tasks
+If something stays unknown, proceed and list it under Assumptions. Do not block.
 
-| Task | Method |
+**Preloads.** After the first `summary`, check "Preload or lookup files used". If the form uses any and the user has not attached them, say once, in plain words: "Please include the preload file(s): <names>. Without them, those lists and lookups are marked not checked." Then carry on. Never invent their contents.
+
+## Tools
+
+Scripts need Python 3 with `openpyxl` and `python-docx`. Run them from the skill folder.
+
+| Command | Use |
 |---|---|
-| Review a form | `references/four-columns.md`, then `programming-flags*.md` and `ietestform-rules.md` for a full review |
-| Compare paper and form | `references/comparison-method.md`: a ledger, module by module |
-| Create a form from paper | Needs the SurveyCTO skill. Write Markdown tables, then convert to xlsx (`references/authoring.md`) |
-| Create paper from a form | Write Markdown, then convert to docx (`references/authoring.md`) |
+| `python scripts/read_form.py summary FORM.xlsx` | Languages, modules, question counts, files not checked |
+| `python scripts/read_form.py check FORM.xlsx [--style-guide] [-o out.md]` | Mechanical checks as a findings table. Add `--style-guide` only if the user asks for the Style Guide recommendations |
+| `python scripts/read_form.py dump FORM.xlsx --lang L -o form-dump.md` | Module-by-module questions with effective skip logic |
+| `python scripts/read_paper.py PAPER -o paper.md` | Word, Excel or PDF to Markdown text |
+| `python scripts/build_paper.py FORM.xlsx --format word\|excel --lang L -o OUT` | Paper questionnaire (workflow B) |
+| `python scripts/md_to_xlsx.py IN.md OUT.xlsx` | Markdown tables to Excel, one sheet per `##` heading |
 
-Read `project-brief.md` first if it exists (languages, platform, Style Guide). Load only the reference the task needs, once.
+**Header check:** every script stops with `FORM FORMAT PROBLEM` if the survey or choices sheet headers do not look like an XLSForm (no `type`, `name` or `label` column in row 1). Stop right there. Tell the user which columns were not found and ask them to check the uploaded file. Do not repair, guess or continue.
 
-## Step 1: Ask
+If a script fails for another reason, say so, and fall back to `markitdown` or `pandoc` for reading. Do not write other code to parse documents.
 
-Tappable questions if available (ask_user_input), always with free text. One turn, skipping what is known:
-1. Task (one or more of the four).
-2. Files: programmed form, paper version (Word, Excel with a tab per module, PDF), approved or still changing.
-3. Output: key changes in chat (default) or full review; discrepancy table as Excel (default) or Word.
-4. Reviews: platform, whether personal data are collected, stage, whether the team follows the Style Guide.
+## A. Paper to XLSForm
 
-## Step 2: Confirm the files are safe
+1. **The SurveyCTO skill is required.** Look in the available skills for a SurveyCTO skill. If none is installed, say so in one line, give https://github.com/surveycto/surveycto-agent-skill, and stop. Do not draft a form without it.
+2. Read the paper: `read_paper.py`. Work one section at a time.
+3. Ask (tappable, free text allowed): module prefixes, languages, whether consent text comes from an approved consent form, whether any lists load from files or need attachments. Never ask whether the team follows the Style Guide, and do not include its recommendations unless the user asks.
+4. Read `references/form-checklist.md` section 3 and the SurveyCTO skill. Load the SurveyCTO skill before writing any row.
+5. Draft the three sheets (`survey`, `choices`, `settings`) as Markdown tables in `form-draft.md` and count: questions on paper in, questions in the draft out. They must agree. List any that do not.
+6. Build the xlsx from the SurveyCTO skill's template, following that skill. Do not build it from scratch.
+7. Check the result: `read_form.py check`, then compare it with the paper (workflow C). Fix mechanical problems. Report the rest.
+8. Leave the template's `version` formula (current date and time, local). Never type a fixed version. A fixed version in a form you did not build is not an error: do not report it.
+9. Say what the draft cannot know: the encryption key (set before the first upload), constraint ranges the paper omits, calculations, and preload file contents. Every `relevant` taken from a skip note is to confirm.
 
-Before reading any file, ask: "Please confirm these files contain no real respondent data or personal identifiers, and that I may review them." Accept only a clear yes. If a file holds respondent data, stop and say so. If an app already shows the file on upload, say so, do not analyse it until confirmed, and never repeat personal data.
+## B. XLSForm to paper
 
-## Step 3: Convert, reduce, work
+1. Read `references/paper-format.md`. The layout is fixed: Word or Excel, one table per module with columns Variable, Question, Answer options, Skip / constraint. Options print as `1 = Yes`. A select-multiple question says "(Select all that apply)" in the question. Excel adds a cover tab listing the modules.
+2. Ask only for the format and the language.
+3. Run `build_paper.py`. Read its count line. If the counts disagree, find out why before sharing.
+4. Open the result and check it: render a Word file to an image if you can, and look for layout problems. List every `[CHECK]` item for the team.
+5. Run the comparison (workflow C) on the result as a round-trip check.
+6. Share the file with `present_files` and a short summary: counts, `[CHECK]` items, what the paper cannot show, and the preload and media files the form needs, with the note to include any preload file that was not attached (the script lists them; the paper marks lists loaded from them as `[CHECK]` and shows media as "Show or play" lines). Ask the team for those files if the paper's users need them.
 
-1. Convert each file to Markdown (`markitdown`, with the fallbacks in `reading-files.md`). Say which converter you used.
-2. Reduce the form with `scripts/pick_columns.sh`. Never read the whole converted form.
-3. Work in chunks of about 150 form rows or one or two paper sections. Write findings into a working file before the next chunk. Never rely on memory across chunks.
-4. **Review:** apply `four-columns.md` to every chunk. **Compare:** keep the ledger and reconcile counts per module. **Create:** stop if the SurveyCTO skill is missing when creating a form.
-5. Report each issue once. Use `Possible:` only where the files do not settle it. Merge repeats with example names.
+## C. Review and compare
 
-## Step 4: Report
+**Form only.** Read `references/form-checklist.md`. Run `read_form.py check`. Then read the dump module by module for the judgment items in section 2 of the checklist. Merge repeated issues into one row with example names.
 
-Use `references/report-format.md`. Verdict, then lists or tables. No internal IDs or severity words. Add "Not checked" (including which checks you did not run) and "Open questions for the team". For each item Claude could fix, say whether it can apply the fix: **Yes**, **Conditional**, or **No**. Offer the copy-and-edit response form for Conditional items. Write the discrepancy table as Markdown, then convert it to Excel. Give the team the Markdown too.
+**Form against paper.** Read `references/compare-method.md` and follow it: ledger per module, counts that reconcile, `discrepancies.md`, then `discrepancies.xlsx`. Give the team the Markdown too.
 
-## Step 5: Fixes (only if asked)
+**Output in chat (both):**
+1. **Verdict** in two sentences: is it ready, and the biggest issues. For a comparison, the result is Not aligned, Aligned with minor differences, or Aligned (in the questions read), with counts: paper questions read, form questions read, matched.
+2. **Findings table:** Issue, Why it matters, Severity (critical / major / minor), Suggested change. Order by severity. Show critical and major rows, and say how many minor rows are in the file.
+3. **What is already good**, briefly.
+4. **Judgment flags:** mark findings that rest on the skill's judgment (severity grading, universe of a skip) rather than best practice.
+   **Style Guide:** do not ask about it and do not include it unless the user asks. If asked, run `check --style-guide` and add its list as a separate section.
+5. **Not checked** and **Open questions for the team.**
 
-Apply approved fixes to a new copy, written as Markdown first and then converted. Log each change (name, before, after). Constraint ranges, thresholds, and wording are the team's decisions. Review the result again. If tracked in Git, remind the team to commit the copy on a branch.
+Do not rewrite or edit either file. End with one line offering to apply approved fixes to a new copy. Make a fix only after the user says yes. Constraint ranges, thresholds and wording are the team's decisions. Log each change (name, before, after). If the project is tracked in Git, remind the team to commit the copy on a branch.
 
-## Keep it light
+## Rules
 
-Read the reduced form, never the whole file. Do not paste converted files into chat. Do not restate guidance. Do not say two versions match unless counts reconcile, every High row is resolved, and every check was done.
+- Never say two versions match unless counts reconcile, every critical row is resolved, and each check was done.
+- Do not estimate interview length from field counts. Ask for pilot timings.
+- For platforms other than XLSForm (CSPro, Survey Solutions), review only the platform-neutral items: consent gating, skip logic, constraints, translations, special codes.
+- Separate best practice from the skill's judgment, and say which is which.
