@@ -1,6 +1,6 @@
 # Survey skills
 
-Reusable AI-agent skills for preparing a primary survey. Each skill stands alone. Install only what you need.
+Reusable AI-agent skills for preparing a a quantitative survey. 
 
 ### Start here
 
