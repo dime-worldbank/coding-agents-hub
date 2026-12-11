@@ -4,7 +4,7 @@ An AI-agent skill that creates, reviews and compares survey forms and paper ques
 
 You tell it which job you need and give it the files. It asks a few short questions and writes new files. It never edits your originals. It does not invent facts about your project: it states its assumptions or asks you instead.
 
-**Status:** Draft for feedback. The scripts have been written but not yet run on real form files.
+**Status:** Draft for feedback. 
 
 ## The three jobs
 
