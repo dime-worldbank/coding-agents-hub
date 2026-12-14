@@ -6,7 +6,7 @@ Reusable AI-agent skills for preparing a a quantitative survey.
 
 | Skill | Does | Status |
 |---|---|---|
-| `surveys-agent` | Overarching starting point. Asks what you need now, asks a few short intake questions, and hands you to the right skill below with your answers. Does no skill's work itself. No files, no scripts | Draft |
+| `survey-toolkit` | Overarching starting point. Asks what you need now, asks a few short intake questions, and hands you to the right skill below with your answers. Does no skill's work itself. No files, no scripts | Draft |
 
 ### Plan and design
 
