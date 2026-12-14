@@ -1,9 +1,9 @@
 ---
-name: surveys-agent
+name: survey-toolkit
 description: "Overarching agent for primary survey preparation. Use whenever the user is preparing, planning, or running a survey and asks where to start, what next, or needs a TOR, enumerator manual, training plan, prep timeline, or a paper/programmed form check. Asks a few quick questions, then hands off to the right skill: xlsform-paper-sync, survey-prep-timeline, tor-development-impact, enum-manual, enum-training-plan. Use even if the user does not name a skill."
 ---
 
-# Surveys agent
+# Survey toolkit
 
 Orchestrator only. It asks, routes, and carries details. It does not do another skill's work. Never assume a project detail. Ask. Short sentences.
 

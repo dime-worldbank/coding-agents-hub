@@ -1,4 +1,4 @@
-# surveys-agent
+# survey-toolkit
 
 An AI-agent skill that acts as the single starting point for survey preparation. It asks what you need now, asks a few short questions, and hands you to the right survey skill with your answers, so your team is not asked the same thing twice.
 
@@ -62,11 +62,11 @@ There are two ways to install the skill. Use the first in Claude on the web or d
 
 ### Option 1: Add the `.skill` file to Claude
 
-Use the packaged `surveys-agent.skill` file. In Claude (claude.ai or the desktop app), open Settings, go to the Skills section, and upload `surveys-agent.skill`. Then start a new chat and ask where to begin with your survey. Menu names change, so check the current Claude documentation if you cannot find the option.
+Use the packaged `survey-toolkit.skill` file. In Claude (claude.ai or the desktop app), open Settings, go to the Skills section, and upload `survey-toolkit.skill`. Then start a new chat and ask where to begin with your survey. Menu names change, so check the current Claude documentation if you cannot find the option.
 
 ### Option 2: Copy the folder into your project
 
-Copy the `surveys-agent/` folder into your project's skills directory.
+Copy the `survey-toolkit/` folder into your project's skills directory.
 
 For example:
 
@@ -74,7 +74,7 @@ For example:
 your-project/
 └── .agents/
     └── skills/
-        └── surveys-agent/
+        └── survey-toolkit/
             ├── SKILL.md
             └── README.md
 ```
@@ -82,16 +82,16 @@ your-project/
 Then prompt the agent:
 
 ```text
-Read .agents/skills/surveys-agent/SKILL.md. We are preparing a survey in
+Read .agents/skills/survey-toolkit/SKILL.md. We are preparing a survey in
 [COUNTRY]. What should we do next?
 ```
 
 The skills directory depends on the tool:
 
-| Tool | Where the `surveys-agent/` folder goes |
+| Tool | Where the `survey-toolkit/` folder goes |
 |---|---|
-| Claude Code | Project: `.claude/skills/surveys-agent/`. Personal: `~/.claude/skills/surveys-agent/` |
-| GitHub Copilot in VS Code | Project: `.github/skills/surveys-agent/`, `.claude/skills/surveys-agent/`, or `.agents/skills/surveys-agent/`. Personal: `~/.copilot/skills/surveys-agent/` |
+| Claude Code | Project: `.claude/skills/survey-toolkit/`. Personal: `~/.claude/skills/survey-toolkit/` |
+| GitHub Copilot in VS Code | Project: `.github/skills/survey-toolkit/`, `.claude/skills/survey-toolkit/`, or `.agents/skills/survey-toolkit/`. Personal: `~/.copilot/skills/survey-toolkit/` |
 
 Skill locations are set by each tool and may change. If a tool does not find the skill, check its current documentation. Install the skills it routes to in the same way.
 
@@ -104,7 +104,7 @@ The agent does not need respondent data or the questionnaire. It does not collec
 Edit the brackets and send it with any files attached.
 
 ```text
-Use the surveys-agent skill.
+Use the survey-toolkit skill.
 
 We are preparing a [TYPE, e.g. household] survey in [COUNTRY].
 Right now we need: [plan or timeline / TOR / form check / enumerator
